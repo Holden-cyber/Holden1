@@ -1,0 +1,87 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: >
+  AWS CloudFormation template to create a VPC
+  across three Availability Zones in US-West-2
+  for ECPI student Holwal4921.
+# Description of what this change includes
+# Revision number 1
+# Date-12-1-27
+
+Parameters:
+  StudentID:
+    Type: String
+    Default: Holwal4921
+    Description: ECPI student ID
+    MinLength: 1
+    MaxLength: 30
+
+Resources:
+
+  # Create the Virtual Private Cloud
+  StudentVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: !Sub 'VPC-${StudentID}'
+
+  # Create the first subnet in Availability Zone 1
+  PublicSubnetAZ1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select
+        - 0
+        - !GetAZs ''
+      Tags:
+        - Key: Name
+          Value: !Sub 'VPC-${StudentID}-Subnet-AZ1'
+
+  # Create the second subnet in Availability Zone 2
+  PublicSubnetAZ2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: !Select
+        - 1
+        - !GetAZs ''
+      Tags:
+        - Key: Name
+          Value: !Sub 'VPC-${StudentID}-Subnet-AZ2'
+
+  # Create the third subnet in Availability Zone 3
+  PublicSubnetAZ3:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.3.0/24
+      AvailabilityZone: !Select
+        - 2
+        - !GetAZs ''
+      Tags:
+        - Key: Name
+          Value: !Sub 'VPC-${StudentID}-Subnet-AZ3'
+
+Outputs:
+
+  VPCID:
+    Description: ID of the created VPC
+    Value: !Ref StudentVPC
+
+  VPCName:
+    Description: Name of the created VPC
+    Value: !Sub 'VPC-${StudentID}'
+
+  AvailabilityZones:
+    Description: Availability Zones containing the three subnets
+    Value: !Join
+      - ', '
+      - - !GetAtt PublicSubnetAZ1.AvailabilityZone
+        - !GetAtt PublicSubnetAZ2.AvailabilityZone
+        - !GetAtt PublicSubnetAZ3.AvailabilityZone
